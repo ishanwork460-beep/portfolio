@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ishan Khanna | Banking Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:ital,wght@0,400;0,600;1,400&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#0a46b4; --ink:#14161f; --paper:#f7f8fb; --line:#e3e6ee; --display:"Bricolage Grotesque",system-ui,sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Figtree,system-ui,sans-serif; color:var(--ink); line-height:1.6; overflow-x:hidden;
+    background:var(--paper) linear-gradient(var(--line) 1px,transparent 1px) 0 0/48px 48px; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/48px 48px; }
+  main { max-width:1000px; margin:0 auto; padding:0 32px 80px; }
+  a { color:inherit; }
+  :focus-visible { outline:3px solid #f59e0b; outline-offset:3px; }
+
+  .hero { display:grid; grid-template-columns:1fr 340px; gap:40px; }
+  .intro { padding-top:72px; }
+  .hello { display:block; font:400 84px/.9 "Mrs Saint Delafield",cursive; color:var(--blue); transform:rotate(-4deg); transform-origin:left bottom; margin:0 0 4px 6px; }
+  h1 { font:800 clamp(60px,11vw,112px)/.9 var(--display); letter-spacing:-.035em; }
+  .role { font:600 22px/1.3 var(--display); margin-top:20px; }
+  .place { color:#565c6e; margin-top:4px; }
+  .social { list-style:none; display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+  .social a { display:flex; align-items:center; gap:8px; padding:9px 16px 9px 13px; border:1.5px solid var(--ink); border-radius:40px; background:#fff; text-decoration:none; font-weight:600; font-size:14px; transition:background .2s,color .2s,border-color .2s; }
+  .social a[href]:hover { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .social a:not([href]) { border-style:dashed; color:#6b7183; border-color:#9aa0b0; }
+  .social svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* lanyard: band, hook and card are placed every frame by the script */
+  .stage { position:relative; height:640px; z-index:2; perspective:1000px; pointer-events:none; user-select:none; }
+  .stage > * { position:absolute; left:0; top:0; }
+  #band { overflow:visible; width:100%; height:100%; fill:none; }
+  #band path.grab { stroke:var(--ink); stroke-width:38; stroke-linejoin:round; }
+  #band path.stitch { stroke:#5d6379; stroke-width:30; stroke-dasharray:5 4; }
+  #band path.face { stroke:var(--ink); stroke-width:27; }
+  #band text { fill:#fff; font:600 12px var(--display); letter-spacing:.08em; pointer-events:none; }
+  .grab { pointer-events:auto; cursor:grab; touch-action:none; }
+  .dragging, .dragging .grab { cursor:grabbing; }
+  #hook { width:60px; height:112px; transform-origin:30px 10px; z-index:2; overflow:visible; }
+  #gate { transform-origin:41px 66px; transition:transform .25s; }
+  #hook:hover #gate { transform:rotate(-28deg); }
+  #card { width:290px; transform-origin:145px 36px; background:#14161f; border-radius:28px; padding:24px 18px 18px; transform-style:preserve-3d; box-shadow:0 26px 48px rgb(10 20 60/.3); }
+  .slot { width:110px; height:24px; border-radius:12px; background:var(--paper); margin:0 auto 22px; }
+  .photo { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:18px; background:#c9ccd6; transform:translateZ(24px); pointer-events:none; }
+  .badge { color:#fff; text-align:center; margin-top:14px; transform:translateZ(14px); font-size:12px; line-height:1.5; }
+  .badge b { display:block; font:800 25px/1.2 var(--display); }
+  .glare { position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgb(255 255 255/.2),transparent 55%); }
+
+  .about { background:var(--blue); color:#fff; border-radius:28px; padding:40px 380px 40px 40px; min-height:210px; font:600 21px/1.5 var(--display); margin-top:-64px; }
+  .cols { display:grid; grid-template-columns:1.7fr 1fr; gap:64px; margin-top:64px; }
+  h2 { font:800 30px/1.1 var(--display); color:var(--blue); margin-bottom:18px; letter-spacing:-.01em; }
+  h3 { font:600 19px/1.3 var(--display); }
+  article, section > p, section > ul { margin-bottom:40px; }
+  article p { margin-top:8px; max-width:62ch; }
+  .when { color:#565c6e; font-size:14px; }
+  section ul { list-style:none; display:flex; flex-wrap:wrap; gap:8px; }
+  section li { background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 12px; }
+
+  @media (max-width:800px) {
+    .hero, .cols { grid-template-columns:1fr; }
+    .intro { padding-top:82px; }
+    .hello { font-size:68px; }
+    .about { margin-top:24px; padding:32px 24px; font-size:18px; }
+    .cols { gap:0; margin-top:48px; }
+    /* stacked: the band hangs from a visible pin, and a vertical swipe on the card still scrolls */
+    .stage { height:680px; margin-top:-16px; }
+    .stage::before { content:""; position:absolute; left:calc(50% - 13px); top:3px; width:26px; height:26px; border-radius:50%; z-index:3; background:radial-gradient(circle at 35% 35%,#f4f6f8,#6e737c); box-shadow:0 3px 6px rgb(0 0 0/.3); }
+    #card { touch-action:pan-y; }
+  }
+
+  #theme { position:absolute; top:16px; right:16px; z-index:3; padding:8px 16px; border:1.5px solid var(--ink); border-radius:40px; background:var(--paper); color:var(--ink); font:600 14px Figtree,system-ui,sans-serif; cursor:pointer; }
+  :root[data-theme=dark] { --blue:#85a9ff; --ink:#eef0f7; --paper:#0e1018; --line:#1d2130; color-scheme:dark; }
+  [data-theme=dark] :is(.place,.when) { color:#a3aabd; }
+  [data-theme=dark] :is(.social a,section li) { background:#171a26; }
+  [data-theme=dark] .social a[href]:hover, [data-theme=dark] .about { background:#0a46b4; }
+  [data-theme=dark] #band :is(.grab,.face) { stroke:#2c334a; }
+  [data-theme=dark] #card { background:#232839; box-shadow:0 26px 48px rgb(0 0 0/.6), inset 0 0 0 1px #3a4159; }
+  @media (max-width:380px) {
+    main { padding-inline:20px; }
+    #card { width:250px; transform-origin:125px 36px; }
+    h1 { font-size:56px; }
+  }
+</style>
+<script>
+  let saved; try { saved = localStorage.getItem('theme'); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+</head>
+<body>
+<button id="theme" type="button"></button>
+<main>
+  <header class="hero">
+    <div class="intro">
+      <span class="hello">Hello! I'm</span>
+      <h1>Ishan<br>Khanna</h1>
+      <p class="role">Project Trainee, Banking Operations</p>
+      <p class="place">Agra, Uttar Pradesh, India</p>
+      <ul class="social">
+        <li><a data-site="linkedin"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6M8 7.5v.01M12 17v-6M12 13.5c0-3.5 5-3.5 5 0V17"/></svg>LinkedIn</a></li>
+        <li><a data-site="instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7v.01"/></svg>Instagram</a></li>
+        <li><a data-site="pinterest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 20.5 12 10M10.5 14c4 2 7-1 6-4s-6-4-8-1c-1 1.500-.800 3 0 3.800"/></svg>Pinterest</a></li>
+        <li><a data-site="twitter"><svg viewBox="0 0 24 24"><path d="M4 4h4l12 16h-4zM4 20l6.800-7.200M20 4l-6.800 7.200"/></svg>Twitter</a></li>
+      </ul>
+    </div>
+
+    <div class="stage" id="stage">
+      <svg id="band" aria-hidden="true">
+        <path class="grab" id="edge"/><path class="stitch"/><path class="face" id="face"/>
+        <text dy="4"><textPath href="#face" startOffset="20">Ishan Khanna  •  Ishan Khanna</textPath></text>
+      </svg>
+      <svg id="hook" class="grab" viewBox="0 0 60 112" aria-hidden="true">
+        <defs><linearGradient id="metal" x1="0" x2="1"><stop stop-color="#6e737c"/><stop offset=".45" stop-color="#f4f6f8"/><stop offset="1" stop-color="#7b8089"/></linearGradient></defs>
+        <g fill="none" stroke="url(#metal)" stroke-width="6" stroke-linecap="round">
+          <rect x="9" y="3" width="42" height="15" rx="7"/>
+          <rect x="24" y="18" width="12" height="18" rx="3" fill="url(#metal)" stroke="none"/>
+          <circle cx="30" cy="48" r="12"/>
+          <path d="M27 60C14 68 12 98 30 108c10 4 18-4 15-14"/>
+          <path id="gate" d="M41 66c5 10 6 18 4 28"/>
+        </g>
+      </svg>
+      <div id="card" class="grab" tabindex="0" role="group" aria-label="ID card. Drag it, or press the arrow keys to swing it.">
+        <div class="slot"></div>
+        <img class="photo" src="photo.jpg" alt="Portrait of Ishan Khanna" draggable="false">
+        <p class="badge"><b>Ishan Khanna</b>Dayalbagh Educational Institute</p>
+        <div class="glare"></div>
+      </div>
+    </div>
+  </header>
+
+  <p class="about">I'm a student at Dayalbagh Educational Institute, Agra, with hands-on banking operations experience from HDFC Bank, where I trained with the CMS and Clearing team on the Cheque Truncation System.</p>
+
+  <div class="cols">
+    <section>
+      <h2>Work experience</h2>
+      <article>
+        <h3>Project Trainee, HDFC Bank Limited</h3>
+        <p class="when">Internship, Jun 2026 to Jul 2026, Bhiwadi, Rajasthan</p>
+        <p>Completed a one-month project training in the Operations department (CMS and Clearing team) at HDFC Bank's Bhiwadi branch. Gained hands-on exposure to clearing house processes, MICR-based transaction flows, and banking operations.</p>
+      </article>
+      <h2>Project</h2>
+      <article>
+        <h3>The Paradigm Shift in Cheque Truncation</h3>
+        <p>Training project on the Cheque Truncation System (CTS) at HDFC Bank.</p>
+      </article>
+    </section>
+    <section>
+      <h2>Education</h2>
+      <p>Dayalbagh Educational Institute, Agra<br><span class="when">2024 to present</span></p>
+      <h2>Skills</h2>
+      <ul><li>Banking operations</li><li>Clearing operations</li></ul>
+    </section>
+  </div>
+</main>
+
+<script>
+  // Paste Ishan's profile addresses here. An empty one shows as a dashed, inactive button.
+  const themeButton = document.getElementById('theme'), root = document.documentElement;
+  const label = () => themeButton.textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+  themeButton.onclick = () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+    label();
+  };
+  label();
+
+  const LINKS = {
+    linkedin: 'https://www.linkedin.com/in/ishan-khanna-3b8322326/',
+    instagram: 'https://www.instagram.com/ishankhannaa/',
+    pinterest: 'https://pin.it/1UB2AZjLD',
+    twitter: 'https://x.com/IshanKhann97695'
+  };
+  for (const a of document.querySelectorAll('[data-site]')) {
+    const url = LINKS[a.dataset.site];
+    if (url) Object.assign(a, { href: url, target: '_blank', rel: 'noopener' });
+    else a.title = 'Link not added yet';
+  }
+
+  const stage = document.getElementById('stage'), band = document.getElementById('band'),
+        hook = document.getElementById('hook'), card = document.getElementById('card');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Verlet chain: points 0..8 are the band, 8 to 9 is the hook, 9 to 10 is the card.
+  const N = 8, SEG = 20, lengths = [...Array(N).fill(SEG), 94, 230];
+  const stacked = matchMedia('(max-width:800px)');
+  let y0 = stacked.matches ? 16 : -30;
+  const points = [{ x: 0, y: y0 }];
+  for (const len of lengths) { const y = points.at(-1).y + len; points.push({ x: 0, y }); }
+  points.forEach(p => { p.x = p.px = stage.clientWidth / 2 + (calm ? 0 : (p.y - y0) * .1); p.py = p.y; });
+  let held = null, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
+
+  function step() {
+    for (const p of points.slice(1)) {
+      if (p === held?.point) continue;
+      const vx = (p.x - p.px) * (calm ? .9 : .985), vy = (p.y - p.py) * .985;
+      p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + .7;
+    }
+    // move the whole chain with the anchor, so resizing or rotating a phone does not fling the card
+    const shift = stage.clientWidth / 2 - points[0].x;
+    if (shift) points.forEach(p => { p.x += shift; p.px += shift; });
+    points[0].y = stacked.matches ? 16 : -30;
+    for (let k = 0; k < 40; k++) lengths.forEach((len, i) => {
+      const a = points[i], b = points[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      const wa = i === 0 || a === held?.point ? 0 : 1, wb = b === held?.point ? 0 : 1;
+      if (!(wa + wb)) return;
+      const f = (d - len) / d / (wa + wb);
+      a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb;
+    });
+  }
+
+  const angle = (a, b) => -Math.atan2(b.x - a.x, b.y - a.y);
+  function draw() {
+    let d = `M${points[0].x},${points[0].y}`;
+    for (let i = 1; i < N; i++) d += ` Q${points[i].x},${points[i].y} ${(points[i].x + points[i+1].x) / 2},${(points[i].y + points[i+1].y) / 2}`;
+    d += ` L${points[N].x},${points[N].y}`;
+    for (const path of band.querySelectorAll('path')) path.setAttribute('d', d);
+
+    const ring = points[N], slot = points[N + 1], end = points[N + 2];
+    hook.style.transform = `translate(${ring.x - 30}px,${ring.y - 10}px) rotate(${angle(ring, slot)}rad)`;
+    tiltX += (aimX - tiltX) * .08; tiltY += (aimY - tiltY) * .08;
+    card.style.transform = `translate(${slot.x - card.offsetWidth / 2}px,${slot.y - 36}px) rotate(${angle(slot, end)}rad) rotateY(${tiltX * 18}deg) rotateX(${-tiltY * 12}deg)`;
+    card.style.setProperty('--gx', 50 + tiltX * 50 + '%');
+    card.style.setProperty('--gy', 50 + tiltY * 50 + '%');
+  }
+
+  let last = performance.now(), owed = 0;
+  function loop(now) {
+    owed = Math.min(owed + now - last, 100); last = now; // same speed on 60 Hz and 144 Hz screens
+    for (; owed >= 16.6; owed -= 16.6) step();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  const local = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  stage.addEventListener('pointerdown', e => {
+    const target = e.target.closest('.grab');
+    if (!target) return;
+    const m = local(e);
+    let i = target === card ? N + 1 : N;
+    if (target.id === 'edge') i = points.slice(1, N + 1).reduce((best, p, j) =>
+      Math.hypot(p.x - m.x, p.y - m.y) < Math.hypot(points[best].x - m.x, points[best].y - m.y) ? j + 1 : best, 1);
+    const point = points[i];
+    held = { point, dx: point.x - m.x, dy: point.y - m.y, reach: lengths.slice(0, i).reduce((s, l) => s + l) * 1.08 };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('dragging');
+    e.preventDefault();
+  });
+  addEventListener('pointermove', e => {
+    const m = local(e);
+    if (held) {
+      const top = points[0], x = m.x + held.dx - top.x, y = m.y + held.dy - top.y;
+      const k = Math.min(1, held.reach / (Math.hypot(x, y) || 1)); // the band cannot stretch far
+      Object.assign(held.point, { px: held.point.x, py: held.point.y, x: top.x + x * k, y: top.y + y * k });
+    } else if (!calm) {
+      const slot = points[N + 1];
+      aimX = Math.max(-1, Math.min(1, (m.x - slot.x) / (innerWidth / 2)));
+      aimY = Math.max(-1, Math.min(1, (m.y - slot.y - 150) / (innerHeight / 2)));
+      points[N + 2].x += Math.max(-4, Math.min(4, e.movementX * .08)); // cursor movement nudges the card
+    }
+  });
+  const release = () => { held = null; stage.classList.remove('dragging'); };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  card.addEventListener('keydown', e => {
+    const push = { ArrowLeft: [-14, 0], ArrowRight: [14, 0], ArrowUp: [0, -14], ArrowDown: [0, 14] }[e.key];
+    if (!push) return;
+    e.preventDefault();
+    points[N + 2].x += push[0]; points[N + 2].y += push[1];
+  });
+
+  // self-check: the physics must settle hanging straight, with nothing stretched
+  { const saved = points.map(p => ({ ...p }));
+    for (let i = 0; i < 1500; i++) step();
+    console.assert(lengths.every((l, i) => Math.abs(Math.hypot(points[i+1].x - points[i].x, points[i+1].y - points[i].y) - l) < 3), 'lanyard stretched');
+    console.assert(Math.abs(points.at(-1).x - points[0].x) < 3, 'lanyard did not settle');
+    points.forEach((p, i) => Object.assign(p, saved[i])); }
+
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
